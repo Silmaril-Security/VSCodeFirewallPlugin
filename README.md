@@ -35,10 +35,10 @@ successful tool-result text without reading transcripts.
 
 ## Requirements
 
-Releases [v0.3.0](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.0)
-and [v0.3.2](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.2)
-remain immutable; 0.3.1 was never released. Current source is the 0.3.3
-candidate, which keeps the 0.3.2 hook behavior and bundles SDK 0.11.0.
+The [v0.3.3 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.3)
+keeps the 0.3.2 hook behavior and bundles SDK 0.11.0. Previous releases are
+[v0.3.0](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.0)
+and [v0.3.2](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.2).
 Installation remains a managed local macOS operation owned by SilmarilMacOS,
 whose separately hashed adapter manifest invokes the signed Silmaril runtime.
 That managed adapter must implement the same event contract but is not
@@ -48,7 +48,7 @@ VS Code Marketplace or npm distribution, and checking it out does not qualify
 direct GUI, remote, or native-host protection.
 
 SilmarilMacOS manages local installation and configuration. Plugin 0.3.0
-retains its historical requirements. Candidate 0.3.3, like 0.3.2, requires
+retains its historical requirements. Version 0.3.3, like 0.3.2, requires
 macOS, Node.js 22 or newer, and VS Code 1.145.2 or newer; managed admission
 must reject every earlier version without changing the existing protection
 state. Version
