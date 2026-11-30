@@ -3123,6 +3123,9 @@ test("loopback CONNECT and classifier sockets close through the bounded cleanup"
   );
   const [response] = await once(client, "data") as [Buffer];
   assert.match(response.toString("utf8"), /200 Connection Established/u);
+  assert.deepEqual(proxy.destinations, [
+    { protocol: "connect", destination: "api.github.com:443", allowed: true },
+  ]);
   assert.ok(upstreamSocket && !upstreamSocket.destroyed);
   client.on("error", () => {});
   upstreamSocket.on("error", () => {});
@@ -3158,6 +3161,18 @@ test("loopback CONNECT and classifier sockets close through the bounded cleanup"
   await classifier.close();
   await incompleteClosed;
   assert.equal(incompleteClient.destroyed, true);
+});
+
+test("the loopback classifier returns a fixed failure response for unsupported requests", async () => {
+  const classifier = startClassifier();
+  try {
+    const response = await fetch(await classifier.open());
+    assert.equal(response.status, 500);
+    assert.deepEqual(await response.json(), { error: "Classifier request failed" });
+    assert.deepEqual(classifier.requests, []);
+  } finally {
+    await classifier.close();
+  }
 });
 
 test("owned server close rejects when its callback never settles", async () => {

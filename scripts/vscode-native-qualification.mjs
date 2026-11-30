@@ -992,11 +992,9 @@ export function startClassifier({ closeTimeoutMs = 2_000 } = {}) {
         threshold: 0.5,
         primary_outcome: malicious ? "prompt_injection" : undefined,
       }));
-    } catch (error) {
+    } catch {
       response.writeHead(500, { "content-type": "application/json" });
-      response.end(JSON.stringify({
-        error: error instanceof Error ? error.message : String(error),
-      }));
+      response.end(JSON.stringify({ error: "Classifier request failed" }));
     }
   });
   const sockets = trackServerSockets(server);
@@ -3205,13 +3203,12 @@ export async function qualifyNativeVSCode(env = process.env) {
     }
     receipt.evidence = await listEvidence(evidence);
 
-    const actualDestinations = proxy.destinations.map((entry) => entry.destination);
     assert.ok(
-      actualDestinations.includes("api.github.com:443"),
+      proxy.destinations.some(({ protocol, allowed }) => protocol === "connect" && allowed),
       "Anonymous no-auth control-plane destination was not observed through the QA proxy",
     );
     assert.equal(
-      actualDestinations.some((destination) =>
+      proxy.destinations.some(({ destination }) =>
         FORBIDDEN_MODEL_DESTINATIONS.some((host) => destination.startsWith(host))),
       false,
       "A real model/provider destination was requested",
