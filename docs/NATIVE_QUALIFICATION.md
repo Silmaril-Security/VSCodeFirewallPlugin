@@ -19,9 +19,10 @@ propagation.
   replacement contracts. It must not be launched or treated as compatibility
   evidence.
 - VS Code 1.145.2 (`c4453f8ea430795f941c1b2ff6c9321135a74a02`,
-  built-in Copilot Chat 0.73.0) is the conservative source target and
-  security-admission floor. It is not a qualified supported floor or a claim
-  that it is the earliest possible upstream version.
+  built-in Copilot Chat 0.73.0) is the conservative standalone source target.
+  Managed installation through SilmarilMacOS admits 1.145.3 or newer. Neither
+  is a qualified supported floor or a claim about the earliest possible
+  upstream version.
 - Native batch/resume is unsupported. Neither exact build exposes a public,
   version-matched queue/resume interface; history injection is not resume
   evidence.
@@ -464,8 +465,10 @@ and failed execution remain failed and cannot establish native qualification.
 
 ## Managed macOS propagation
 
-The candidate admission floor is 1.145.2, but it is not a qualified supported
-floor. Managed propagation remains gated on a native matrix pass that preserves
+SilmarilMacOS admits VS Code 1.145.3 or newer for managed installation, the
+floor taken from the exact source-qualified reference host. The standalone
+source targets 1.145.2. Neither is a qualified supported floor. Managed
+propagation remains gated on a native matrix pass that preserves
 the strict title-request and post-tool-poison oracles. The shared
 transformed-prompt and `modifiedResult` contracts remain source-only until a
 supported shared Agent Host route proves them. Standalone releases, including
