@@ -49,11 +49,12 @@ direct GUI, remote, or native-host protection.
 
 SilmarilMacOS manages local installation and configuration. Plugin 0.3.0
 retains its historical requirements. Version 0.3.3, like 0.3.2, requires
-macOS, Node.js 22 or newer, and VS Code 1.145.2 or newer; managed admission
-must reject every earlier version without changing the existing protection
-state. Version
-1.145.2 is the conservative source target and security-admission floor, not a
-qualified supported floor or a claim that it is the earliest possible upstream
+macOS and Node.js 22 or newer. Managed installation requires VS Code 1.145.3 or
+newer: SilmarilMacOS takes that floor from the exact source-qualified reference
+host and rejects every earlier version before installing, without changing the
+existing protection state. The standalone source targets VS Code 1.145.2,
+the version of the historical native matrix below. Neither version is a
+qualified supported floor or a claim about the earliest possible upstream
 version. Signed VS Code 1.141.1 lacks the required transformed-prompt and
 post-tool replacement contracts and is not qualified.
 
