@@ -2866,6 +2866,13 @@ function createMacComputerNameSource(options = {}) {
         return stored.value;
       }
       const value = readComputerName(spawn);
+      if (value === void 0) {
+        const peer = readCache(cacheDirectory, now());
+        if (peer?.value !== void 0) {
+          cache = peer;
+          return peer.value;
+        }
+      }
       const entry = { value, cachedAt: current, expiresAt: current + CACHE_TTL_MS };
       cache = entry;
       writeCache(cacheDirectory, entry);

@@ -370,3 +370,37 @@ function runLookupProcess(input: {
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
+
+test("a failed lookup keeps a name cached by a peer during the refresh", () => {
+  const now = Date.now();
+  const cacheDirectory = tempCache();
+  let calls = 0;
+  const read = createMacComputerNameSource({
+    platform: () => "darwin",
+    now: () => now,
+    cacheDirectory,
+    spawn: () => {
+      calls += 1;
+      plantCache(cacheDirectory, { expiresAt: now + 60_000, name: "Office Mac" });
+      return { status: 1, stdout: Buffer.from("hidden\n") };
+    },
+  });
+
+  assert.equal(read(), "Office Mac");
+  assert.equal(calls, 1);
+  assert.match(readFileSync(computerNameCachePath(cacheDirectory), "utf8"), /Office Mac/u);
+  assert.doesNotMatch(readFileSync(computerNameCachePath(cacheDirectory), "utf8"), /"name":null/u);
+
+  let laterCalls = 0;
+  const later = createMacComputerNameSource({
+    platform: () => "darwin",
+    now: () => now + 1_000,
+    cacheDirectory,
+    spawn: () => {
+      laterCalls += 1;
+      return { status: 0, stdout: Buffer.from("Renamed Mac\n") };
+    },
+  });
+  assert.equal(later(), "Office Mac");
+  assert.equal(laterCalls, 0);
+});
