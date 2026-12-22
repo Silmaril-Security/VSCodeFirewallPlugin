@@ -1,7 +1,7 @@
 # Native VS Code qualification
 
 This is the required native acceptance procedure for the current exact package
-candidate 0.4.0. Unit,
+candidate 0.4.1. Unit,
 loopback, source, archive, and generated-output checks are not substitutes for
 this procedure.
 
@@ -9,8 +9,8 @@ this procedure.
 
 The exact signed 1.145.2 native matrix **failed** against the now-superseded
 candidate 0.3.1. Those observations are explicitly historical; no native host
-test has run for 0.3.2, 0.3.3, or 0.4.0. No native pass has been recorded for
-the current candidate, and candidate 0.4.0 is not qualified for managed
+test has run for 0.3.2, 0.3.3, 0.4.0, or 0.4.1. No native pass has been recorded for
+the current candidate, and candidate 0.4.1 is not qualified for managed
 propagation.
 
 - VS Code 1.141.1 (`7baac39ec3ca969dab74ac12c097f6a486e46593`,
@@ -50,7 +50,7 @@ including preflight and failure receipts, separately records full release
 qualification as `incomplete`, batch/resume as `unsupported`, native
 Warn/Shadow as `unassessed`, and the shared route as `unverified` until exact
 callback metadata proves it. A four-case core pass would not be a full release
-matrix pass or qualify candidate 0.4.0 for managed propagation.
+matrix pass or qualify candidate 0.4.1 for managed propagation.
 
 The relevant official source at the exact commit is:
 
@@ -140,7 +140,7 @@ npm run test:native:vscode
 ```
 
 Preflight verifies the exact app identity, signature, source contracts,
-secret-storage route, UI action guards, native CJS files, and candidate 0.4.0
+secret-storage route, UI action guards, native CJS files, and candidate 0.4.1
 bytes. It writes `source-pass` for admitted source target 1.145.2 without
 spawning a GUI. `source-pass` is not a native or supported-floor result and
 cannot mark the shared route verified.

@@ -35,7 +35,8 @@ successful tool-result text without reading transcripts.
 
 ## Requirements
 
-The [v0.4.0 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.0)
+Once published, the [v0.4.1 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.1)
+will include the computer name cache fix. The [v0.4.0 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.0)
 moves the hook to SDK 1.0.0 decisions. Previous releases are
 [v0.3.0](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.0),
 [v0.3.2](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.2)
@@ -49,7 +50,7 @@ VS Code Marketplace or npm distribution, and checking it out does not qualify
 direct GUI, remote, or native-host protection.
 
 SilmarilMacOS manages local installation and configuration. Plugin 0.3.0
-retains its historical requirements. Version 0.4.0, like 0.3.2 and 0.3.3, requires
+retains its historical requirements. Version 0.4.1, like 0.3.2 and 0.3.3, requires
 macOS and Node.js 22 or newer. Managed installation requires VS Code 1.145.3 or
 newer: SilmarilMacOS takes that floor from the exact source-qualified reference
 host and rejects every earlier version before installing, without changing the
@@ -64,7 +65,7 @@ candidate and **failed**. Its built-in Local route blocked the main malicious
 agent prompt and denied pre-tool execution, but a title-generation model
 request sent the blocked prompt before `UserPromptSubmit`, and the raw blocked
 post-tool result reached the next dummy model request. No native host matrix
-has run for 0.3.2, 0.3.3, or 0.4.0. Standalone releases publish through
+has run for 0.3.2, 0.3.3, 0.4.0, or 0.4.1. Standalone releases publish through
 customer release acceptance, which is not native matrix qualification. The
 shared Agent Host replacement contracts remain source-only and unqualified
 until a supported shared route exercises them. No universal
@@ -180,12 +181,12 @@ The configured timeout bounds the entire classification, including throttling re
 
 ## Provenance and local evidence
 
-Classify metadata `silmaril.provenance` is schema version 1, harness `vscode`, the configured `endpoint_id` when it is a UUID version 4, and `device_name` when a sanitized Mac ComputerName is available. A failed or invalid ComputerName lookup is omitted and classification continues. The SDK records `sdk_language` `typescript`, `sdk_version` `1.0.0`, and the stable hook request ID next to that provenance. Local evidence stores fingerprints, decision availability, bounded risk metadata, the Firewall's `confidence` and `severity` labels when the result carries a listed value, runtime-native action (`block_returned`, `content_replaced`, warning context, or allowed), and provenance producer `VSCodeFirewallPlugin` at plugin version 0.4.0. This distinguishes a pre-tool native denial from prompt/tool-result model-facing content replacement. Local evidence no longer records `modelScore` or `modelThreshold`. SDK 1.0.0 results carry no score. Provenance `modelVersion` is the result's `modelId` and `policyVersion` is the governance decision's `policyVersion`, each with control and format characters removed and at most 128 UTF-8 bytes, the limits Silmaril for macOS enforces on ingestion; either is omitted when the result has none. Local evidence omits raw prompts, tool arguments, results, responses, credentials, and the computer name. Events are written under `~/Library/Application Support/Silmaril/Evidence/incoming`, or `SILMARIL_LOCAL_EVENT_DIR`, or `SILMARIL_EVIDENCE_ROOT/incoming`. VS Code's own Agent Debug logs remain host-owned behavior.
+Classify metadata `silmaril.provenance` is schema version 1, harness `vscode`, the configured `endpoint_id` when it is a UUID version 4, and `device_name` when a sanitized Mac ComputerName is available. A failed or invalid ComputerName lookup is omitted and classification continues. The SDK records `sdk_language` `typescript`, `sdk_version` `1.0.0`, and the stable hook request ID next to that provenance. Local evidence stores fingerprints, decision availability, bounded risk metadata, the Firewall's `confidence` and `severity` labels when the result carries a listed value, runtime-native action (`block_returned`, `content_replaced`, warning context, or allowed), and provenance producer `VSCodeFirewallPlugin` at plugin version 0.4.1. This distinguishes a pre-tool native denial from prompt/tool-result model-facing content replacement. Local evidence no longer records `modelScore` or `modelThreshold`. SDK 1.0.0 results carry no score. Provenance `modelVersion` is the result's `modelId` and `policyVersion` is the governance decision's `policyVersion`, each with control and format characters removed and at most 128 UTF-8 bytes, the limits Silmaril for macOS enforces on ingestion; either is omitted when the result has none. Local evidence omits raw prompts, tool arguments, results, responses, credentials, and the computer name. Events are written under `~/Library/Application Support/Silmaril/Evidence/incoming`, or `SILMARIL_LOCAL_EVENT_DIR`, or `SILMARIL_EVIDENCE_ROOT/incoming`. VS Code's own Agent Debug logs remain host-owned behavior.
 
 ## Develop
 
 The npm package `@silmaril/vscode-firewall-plugin` is private. `plugin.json`
-name is `silmaril-vscode-firewall` at version 0.4.0, the same version as
+name is `silmaril-vscode-firewall` at version 0.4.1, the same version as
 `package.json` and `PLUGIN_VERSION`. The committed bundle includes SDK 1.0.0.
 Its bundled license is reproduced in `THIRD_PARTY_LICENSES.md`.
 
