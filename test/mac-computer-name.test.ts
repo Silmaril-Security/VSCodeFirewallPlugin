@@ -113,7 +113,7 @@ test("lookup failures and invalid output are omitted and do not respawn inside t
     assert.equal(source(), undefined, current);
     assert.equal(source(), undefined, current);
     assert.equal(calls, 1, current);
-    assert.doesNotMatch(readFileSync(computerNameCachePath(cacheDirectory), "utf8"), /Office|Mac|\u0001|\u0085/u, current);
+    assert.doesNotMatch(readFileSync(path.join(cacheDirectory, "lookup-failure.json"), "utf8"), /Office|Mac|\u0001|\u0085/u, current);
     now = FIVE_MINUTES_MS;
     assert.equal(source(), undefined, current);
     assert.equal(calls, 2, current);
@@ -153,7 +153,7 @@ test("a failed lookup is cached across processes without a second scutil launch"
   assert.equal(skipped.stdout, "");
   assert.equal(readFileSync(spawnLog, "utf8"), "spawn\n");
   assert.doesNotMatch(failed.stderr + skipped.stderr, /Office Mac/u);
-  assert.doesNotMatch(readFileSync(computerNameCachePath(cacheDirectory), "utf8"), /Office Mac/u);
+  assert.doesNotMatch(readFileSync(path.join(cacheDirectory, "lookup-failure.json"), "utf8"), /Office Mac/u);
 });
 
 test("cached control characters and untrusted cache files do not bypass scutil", () => {
@@ -403,4 +403,29 @@ test("a failed lookup keeps a name cached by a peer during the refresh", () => {
   });
   assert.equal(later(), "Office Mac");
   assert.equal(laterCalls, 0);
+});
+
+test("a peer name takes priority over a concurrent failure on disk and in memory", () => {
+  const cacheDirectory = tempCache();
+  const now = Date.now();
+  let calls = 0;
+  const options = {
+    platform: () => "darwin",
+    cacheDirectory,
+    now: () => now,
+    spawn: () => {
+      calls += 1;
+      return { status: 1, stdout: Buffer.alloc(0) };
+    },
+  };
+  const read = createMacComputerNameSource(options);
+  assert.equal(read(), undefined);
+  const failurePath = path.join(cacheDirectory, "lookup-failure.json");
+  const failure = readFileSync(failurePath);
+  plantCache(cacheDirectory, { expiresAt: now + 60_000, name: "Office Mac" });
+  // Simulate the last writer being the process that failed.
+  writeFileSync(failurePath, failure);
+  assert.equal(read(), "Office Mac");
+  assert.equal(createMacComputerNameSource(options)(), "Office Mac");
+  assert.equal(calls, 1);
 });

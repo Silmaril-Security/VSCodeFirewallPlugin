@@ -1409,7 +1409,7 @@ test("manifests are Agent Plugins 1.0 native and version aligned", async () => {
     new URL("../scripts/customer-published-acceptance", import.meta.url),
     "utf8",
   );
-  assert.equal(packageJson.version, "0.4.0");
+  assert.equal(packageJson.version, "0.4.1");
   assert.equal(pluginJson.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   assert.equal(pluginJson.name, "silmaril-vscode-firewall");
   assert.equal(pluginJson.version, packageJson.version);

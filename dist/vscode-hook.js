@@ -2838,6 +2838,7 @@ var CACHE_TTL_MS = 5 * 60 * 1e3;
 var CACHE_TIME_SKEW_MS = 2e3;
 var MAX_CACHE_BYTES = 4 * 1024;
 var CACHE_FILE_NAME = "cache.json";
+var FAILURE_FILE_NAME = "lookup-failure.json";
 var CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/u;
 function sanitizeDeviceName(value) {
   if (typeof value !== "string") return void 0;
@@ -2859,8 +2860,8 @@ function createMacComputerNameSource(options = {}) {
       if (platform() !== "darwin") return void 0;
       const current = now();
       if (!Number.isFinite(current)) return readComputerName(spawn);
-      if (cache && freshMemoryCache(cache, current)) return cache.value;
-      const stored = readCache(cacheDirectory, current);
+      if (cache?.value !== void 0 && freshMemoryCache(cache, current)) return cache.value;
+      const stored = readCache(cacheDirectory, current) ?? (cache && freshMemoryCache(cache, current) ? cache : void 0) ?? readCache(cacheDirectory, current, FAILURE_FILE_NAME);
       if (stored) {
         cache = stored;
         return stored.value;
@@ -2914,10 +2915,10 @@ function readComputerName(spawn) {
     return void 0;
   }
 }
-function readCache(cacheDirectory, current) {
+function readCache(cacheDirectory, current, file = CACHE_FILE_NAME) {
   try {
     if (!trustedDirectory(cacheDirectory)) return void 0;
-    const filePath = computerNameCachePath(cacheDirectory);
+    const filePath = path4.join(cacheDirectory, file);
     const info = lstatSync(filePath);
     const uid = currentUid();
     if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_CACHE_BYTES || uid !== void 0 && info.uid !== uid || (info.mode & 63) !== 0) return void 0;
@@ -2929,6 +2930,7 @@ function readCache(cacheDirectory, current) {
     const expiresAt = boundedExpiry(record2.expiresAt, current, times);
     if (expiresAt === void 0) return void 0;
     if (record2.name === null) return { value: void 0, cachedAt: current, expiresAt };
+    if (file === FAILURE_FILE_NAME) return void 0;
     const name = sanitizeDeviceName(record2.name);
     if (!name) return void 0;
     return { value: name, cachedAt: current, expiresAt };
@@ -2964,7 +2966,7 @@ function writeCache(cacheDirectory, entry) {
     mkdirSync(cacheDirectory, { recursive: true, mode: 448 });
     if (!trustedDirectory(cacheDirectory)) return;
     chmodSync(cacheDirectory, 448);
-    const filePath = computerNameCachePath(cacheDirectory);
+    const filePath = entry.value === void 0 ? path4.join(cacheDirectory, FAILURE_FILE_NAME) : computerNameCachePath(cacheDirectory);
     try {
       if (lstatSync(filePath).isSymbolicLink()) rmSync(filePath);
     } catch {
@@ -3016,7 +3018,7 @@ function decodeUtf8(stdout) {
 
 // src/vscode-hook.ts
 var PLUGIN_NAME = "silmaril-vscode-firewall";
-var PLUGIN_VERSION = "0.4.0";
+var PLUGIN_VERSION = "0.4.1";
 var SAFE_BLOCK_MESSAGE = "Silmaril Firewall blocked potentially malicious content.";
 var SAFE_WARN_MESSAGE = "Silmaril Firewall warning: treat the current content as untrusted and continue only with a safe alternative.";
 var MAX_SAFE_REPLACEMENT_BYTES = 256;

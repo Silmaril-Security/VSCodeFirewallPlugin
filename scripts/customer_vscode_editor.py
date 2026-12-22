@@ -322,24 +322,31 @@ def login_directory(root, relative):
 def standalone_name_cache(account_home):
     # Published Node hooks atomically replace this cache and have no path override.
     with login_directory(account_home, Path("Library/Application Support/Silmaril/ComputerName")) as directory:
-        cache = directory / "cache.json"
-        with tempfile.TemporaryDirectory(dir=directory) as backup_dir:
-            backup = Path(backup_dir) / cache.name
-            try:
-                original = cache.lstat()
-            except FileNotFoundError:
-                original = None
-            else:
-                prerequisite(stat.S_ISREG(original.st_mode) and original.st_uid == os.getuid(),
-                             "Unexpected computer name cache in the designated QA account")
-                os.link(cache, backup, follow_symlinks=False)
-            try:
-                yield
-            finally:
-                if original is None:
-                    cache.unlink(missing_ok=True)
-                elif not cache.exists() or not os.path.samestat(original, cache.lstat()):
-                    os.replace(backup, cache)
+        with contextlib.ExitStack() as stack:
+            for name in ("cache.json", "lookup-failure.json"):
+                stack.enter_context(preserve_name_cache_file(directory / name))
+            yield
+
+
+@contextlib.contextmanager
+def preserve_name_cache_file(cache):
+    with tempfile.TemporaryDirectory(dir=cache.parent) as backup_dir:
+        backup = Path(backup_dir) / cache.name
+        try:
+            original = cache.lstat()
+        except FileNotFoundError:
+            original = None
+        else:
+            prerequisite(stat.S_ISREG(original.st_mode) and original.st_uid == os.getuid(),
+                         "Unexpected computer name cache in the designated QA account")
+            os.link(cache, backup, follow_symlinks=False)
+        try:
+            yield
+        finally:
+            if original is None:
+                cache.unlink(missing_ok=True)
+            elif not cache.exists() or not os.path.samestat(original, cache.lstat()):
+                os.replace(backup, cache)
 
 
 @contextlib.contextmanager
