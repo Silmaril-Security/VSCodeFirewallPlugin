@@ -67,6 +67,30 @@ class EditorObservationTests(unittest.TestCase):
             self.assertEqual(cache.stat().st_ino, original.st_ino)
             self.assertEqual(list(cache.parent.iterdir()), [cache])
 
+    def test_standalone_failure_cache_is_removed_or_restored_on_error(self):
+        with tempfile.TemporaryDirectory() as temp:
+            account = Path(temp).resolve()
+            failure = account / "Library/Application Support/Silmaril/ComputerName/lookup-failure.json"
+            with self.assertRaisesRegex(RuntimeError, "failed"):
+                with driver.standalone_name_cache(account):
+                    failure.write_text("lookup failed")
+                    raise RuntimeError("failed")
+            self.assertFalse((account / "Library").exists())
+
+            failure.parent.mkdir(parents=True)
+            failure.write_text("prior failure")
+            original = failure.stat()
+            with self.assertRaisesRegex(RuntimeError, "failed"):
+                with driver.standalone_name_cache(account):
+                    updated = failure.with_suffix(".tmp")
+                    updated.write_text("refreshed failure")
+                    updated.replace(failure)
+                    failure.with_name("cache.json").write_text("peer success")
+                    raise RuntimeError("failed")
+            self.assertEqual(failure.read_text(), "prior failure")
+            self.assertEqual(failure.stat().st_ino, original.st_ino)
+            self.assertEqual(list(failure.parent.iterdir()), [failure])
+
     def test_ingested_runtime_receipt_survives_spool_cleanup_and_preserves_event_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
