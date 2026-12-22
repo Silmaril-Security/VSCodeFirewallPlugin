@@ -2,7 +2,7 @@
 
 Silmaril Firewall protection for Local and shared Copilot agent sessions in Visual Studio Code.
 
-Plugin version 0.4.0 uses the Agent Plugins 1.0 package format and exact
+Plugin version 0.4.1 uses the Agent Plugins 1.0 package format and exact
 `@silmaril-security/sdk` 1.0.0. The single active hook manifest registers the
 camelCase events `sessionStart`, `userPromptSubmitted`,
 `userPromptTransformed`, `preToolUse`, and `postToolUse`.

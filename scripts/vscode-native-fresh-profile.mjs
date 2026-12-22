@@ -196,7 +196,7 @@ export async function createFreshQaLayout({
     workspace: path.join(root, "workspace"),
     temporary: path.join(root, "tmp"),
     evidence: path.join(root, "evidence"),
-    candidate: path.join(root, "candidate-0.4.0"),
+    candidate: path.join(root, "candidate-0.4.1"),
     workspaceFile: path.join(root, "native-qa.code-workspace"),
   };
 }

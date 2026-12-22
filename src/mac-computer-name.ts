@@ -13,6 +13,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_TIME_SKEW_MS = 2_000;
 const MAX_CACHE_BYTES = 4 * 1024;
 const CACHE_FILE_NAME = "cache.json";
+const FAILURE_FILE_NAME = "lookup-failure.json";
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/u;
 
 export type MacComputerNameSpawnOptions = {
@@ -74,8 +75,12 @@ export function createMacComputerNameSource(
       if (platform() !== "darwin") return undefined;
       const current = now();
       if (!Number.isFinite(current)) return readComputerName(spawn);
-      if (cache && freshMemoryCache(cache, current)) return cache.value;
-      const stored = readCache(cacheDirectory, current);
+      if (cache?.value !== undefined && freshMemoryCache(cache, current)) return cache.value;
+      // A failed refresh must never replace a successful peer's file. Prefer
+      // fresh names even when this process already cached a failed lookup.
+      const stored = readCache(cacheDirectory, current)
+        ?? (cache && freshMemoryCache(cache, current) ? cache : undefined)
+        ?? readCache(cacheDirectory, current, FAILURE_FILE_NAME);
       if (stored) {
         cache = stored;
         return stored.value;
@@ -134,10 +139,10 @@ function readComputerName(spawn: MacComputerNameSpawn): string | undefined {
   }
 }
 
-function readCache(cacheDirectory: string, current: number): CacheEntry | undefined {
+function readCache(cacheDirectory: string, current: number, file = CACHE_FILE_NAME): CacheEntry | undefined {
   try {
     if (!trustedDirectory(cacheDirectory)) return undefined;
-    const filePath = computerNameCachePath(cacheDirectory);
+    const filePath = path.join(cacheDirectory, file);
     const info = lstatSync(filePath);
     const uid = currentUid();
     if (
@@ -155,6 +160,7 @@ function readCache(cacheDirectory: string, current: number): CacheEntry | undefi
     const expiresAt = boundedExpiry(record.expiresAt, current, times);
     if (expiresAt === undefined) return undefined;
     if (record.name === null) return { value: undefined, cachedAt: current, expiresAt };
+    if (file === FAILURE_FILE_NAME) return undefined;
     const name = sanitizeDeviceName(record.name);
     if (!name) return undefined;
     return { value: name, cachedAt: current, expiresAt };
@@ -206,7 +212,9 @@ function writeCache(cacheDirectory: string, entry: CacheEntry): void {
     mkdirSync(cacheDirectory, { recursive: true, mode: 0o700 });
     if (!trustedDirectory(cacheDirectory)) return;
     chmodSync(cacheDirectory, 0o700);
-    const filePath = computerNameCachePath(cacheDirectory);
+    const filePath = entry.value === undefined
+      ? path.join(cacheDirectory, FAILURE_FILE_NAME)
+      : computerNameCachePath(cacheDirectory);
     try {
       if (lstatSync(filePath).isSymbolicLink()) rmSync(filePath);
     } catch {

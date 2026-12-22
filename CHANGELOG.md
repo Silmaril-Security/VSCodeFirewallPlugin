@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Preserve a successful macOS computer name lookup across concurrent failed refreshes.
+
 ## 0.4.0
 
 - Move to `@silmaril-security/sdk` 1.0.0. The SDK calls `/v2/classify` on the
