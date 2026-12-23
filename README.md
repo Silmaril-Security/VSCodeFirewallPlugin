@@ -35,8 +35,8 @@ successful tool-result text without reading transcripts.
 
 ## Requirements
 
-Once published, the [v0.4.1 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.1)
-will include the computer name cache fix. The [v0.4.0 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.0)
+The [v0.4.1 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.1)
+includes the computer name cache fix. The [v0.4.0 standalone archive](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.4.0)
 moves the hook to SDK 1.0.0 decisions. Previous releases are
 [v0.3.0](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.0),
 [v0.3.2](https://github.com/Silmaril-Security/VSCodeFirewallPlugin/releases/tag/v0.3.2)
